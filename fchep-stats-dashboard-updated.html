@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCHEP Impact Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #fff;
+            padding: 20px;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .dashboard-title h2 {
+            font-size: 2.5rem;
+            color: #000;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-title p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .update-note {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #999;
+            font-style: italic;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #F5A623 0%, #FF8C42 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+
+        .stat-card.animated::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(245, 166, 35, 0.15);
+            border-color: #F5A623;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #F5A623;
+            line-height: 1;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .plus-sign {
+            font-size: 2.5rem;
+            opacity: 0.8;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #333;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-description {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .highlights-section {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 20px;
+            padding: 50px 40px;
+            color: #fff;
+            margin-top: 60px;
+        }
+
+        .highlights-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #F5A623;
+        }
+
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .highlight-item {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .highlight-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #F5A623;
+            margin-bottom: 10px;
+        }
+
+        .highlight-text {
+            font-size: 0.95rem;
+            color: #ddd;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-title h2 {
+                font-size: 2rem;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+
+            .stat-card {
+                padding: 30px 20px;
+            }
+
+            .highlights-section {
+                padding: 40px 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .highlights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="dashboard-title">
+            <h2>Our Impact Across Florida</h2>
+            <p>Expanding access to higher education in Florida's correctional institutions</p>
+            <div class="update-note">Impact data as of March 2026 • Numbers continue to grow</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" data-target="50000">
+                <span class="stat-number" data-count="0">0<span class="plus-sign">+</span></span>
+                <div class="stat-label">Individuals Reached</div>
+                <div class="stat-description">Incarcerated individuals affected through book donations and counting</div>
+            </div>
+
+            <div class="stat-card" data-target="15000">
+                <span class="stat-number" data-count="0">0<span class="plus-sign">+</span></span>
+                <div class="stat-label">Books Delivered</div>
+                <div class="stat-description">Distributed across Florida institutions to date</div>
+            </div>
+
+            <div class="stat-card" data-target="36">
+                <span class="stat-number" data-count="0">0<span class="plus-sign">+</span></span>
+                <div class="stat-label">Institutions</div>
+                <div class="stat-description">Correctional facilities served statewide and growing</div>
+            </div>
+
+            <div class="stat-card" data-target="1090">
+                <span class="stat-number" data-count="0">0<span class="plus-sign">+</span></span>
+                <div class="stat-label">Certificates Awarded</div>
+                <div class="stat-description">Academic achievements across partner programs to date</div>
+            </div>
+        </div>
+
+        <div class="highlights-section">
+            <h3 class="highlights-title">Partner Program Highlights</h3>
+            <div class="highlights-grid">
+                <div class="highlight-item">
+                    <div class="highlight-number">655</div>
+                    <div class="highlight-text">Students served by E4C in 2025</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-number">73</div>
+                    <div class="highlight-text">Courses offered by E4C</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-number">3,018</div>
+                    <div class="highlight-text">Art therapy service hours</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-number">165</div>
+                    <div class="highlight-text">FPEP certificates awarded</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-number">12</div>
+                    <div class="highlight-text">IEE Bachelor's degrees (July 2025)</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-number">100+</div>
+                    <div class="highlight-text">Symposium attendees from across the nation</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Counter animation function
+        function animateCounter(element, target, duration = 2000) {
+            const start = 0;
+            const increment = target / (duration / 16); // 60fps
+            let current = start;
+            
+            // Hide the plus sign during counting
+            const plusSign = element.querySelector('.plus-sign');
+            if (plusSign) {
+                plusSign.style.opacity = '0';
+            }
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.childNodes[0].textContent = target.toLocaleString();
+                    // Show plus sign after counting completes
+                    if (plusSign) {
+                        plusSign.style.opacity = '0.8';
+                    }
+                    clearInterval(timer);
+                } else {
+                    element.childNodes[0].textContent = Math.floor(current).toLocaleString();
+                }
+            }, 16);
+        }
+
+        // Intersection Observer for animation trigger
+        const observerOptions = {
+            threshold: 0.3,
+            rootMargin: '0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
+                    entry.target.classList.add('animated');
+                    const numberElement = entry.target.querySelector('.stat-number');
+                    const target = parseInt(entry.target.dataset.target);
+                    animateCounter(numberElement, target);
+                }
+            });
+        }, observerOptions);
+
+        // Observe all stat cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Add + symbol to numbers over 100 in highlights
+        document.querySelectorAll('.highlight-number').forEach(el => {
+            if (el.textContent.includes('+')) {
+                el.style.letterSpacing = '-2px';
+            }
+        });
+    </script>
+</body>
+</html>

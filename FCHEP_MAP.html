@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCHEP Florida Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+        }
+
+        .map-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .map-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .map-header h2 {
+            font-size: 2.5rem;
+            color: #000;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .map-header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .controls {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+        }
+
+        .control-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border: 2px solid #e0e0e0;
+            background: #fff;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-btn:hover {
+            border-color: #F5A623;
+            background: #fff8f0;
+        }
+
+        .filter-btn.active {
+            background: #F5A623;
+            color: #fff;
+            border-color: #F5A623;
+        }
+
+        .filter-btn .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .count {
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        #map {
+            height: 700px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid #e0e0e0;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .leaflet-popup-content {
+            margin: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 320px;
+        }
+
+        .popup-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .popup-category {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #F5A623;
+            color: #fff;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .popup-description {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #555;
+            line-height: 1.5;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .popup-description a {
+            color: #F5A623;
+            text-decoration: none;
+        }
+
+        .popup-description a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .map-header h2 {
+                font-size: 2rem;
+            }
+
+            #map {
+                height: 500px;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="map-container">
+        <div class="map-header">
+            <h2>Florida Coalition for Higher Education in Prison</h2>
+            <p>Statewide network of institutions, programs, and partners</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-section">
+                <div class="control-label">Correctional Institutions</div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">
+                        <span class="dot" style="background: #F5A623;"></span>
+                        Show All <span class="count">(199)</span>
+                    </button>
+                    <button class="filter-btn" data-filter="Prisons">
+                        <span class="dot" style="background: #E53935;"></span>
+                        Prisons <span class="count">(59)</span>
+                    </button>
+                    <button class="filter-btn" data-filter="Prisons with Programs">
+                        <span class="dot" style="background: #FB8C00;"></span>
+                        Prisons with Programs <span class="count">(24)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="control-label">Programs & Partners</div>
+                <div class="filter-buttons">
+                    <button class="filter-btn" data-filter=" Programs">
+                        <span class="dot" style="background: #7CB342;"></span>
+                        Programs <span class="count">(9)</span>
+                    </button>
+                    <button class="filter-btn" data-filter="Partners">
+                        <span class="dot" style="background: #039BE5;"></span>
+                        Community Partners <span class="count">(32)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="control-label">Educational Institutions</div>
+                <div class="filter-buttons">
+                    <button class="filter-btn" data-filter="State Universities">
+                        <span class="dot" style="background: #5E35B1;"></span>
+                        State Universities <span class="count">(12)</span>
+                    </button>
+                    <button class="filter-btn" data-filter="State Colleges">
+                        <span class="dot" style="background: #8E24AA;"></span>
+                        State Colleges <span class="count">(28)</span>
+                    </button>
+                    <button class="filter-btn" data-filter="Private Colleges">
+                        <span class="dot" style="background: #D81B60;"></span>
+                        Private Colleges <span class="count">(35)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Category color mapping
+        const categoryColors = {
+            'Prisons': '#E53935',
+            'Prisons with Programs': '#FB8C00',
+            ' Programs': '#7CB342',
+            'Partners': '#039BE5',
+            'State Universities': '#5E35B1',
+            'State Colleges': '#8E24AA',
+            'Private Colleges': '#D81B60'
+        };
+
+        // All locations from Google Map KMZ
+        const locations = [
+        {
+                "name": "300 Letters",
+                "lat": 25.7525528,
+                "lng": -80.2570524,
+                "description": "Our mission at 300 Letters is to treat incarceration as a family affair by providing emotional support, financial relief, resources and confidence to the families that have been impacted by the criminal justice system.<br><br>https://300letters.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Abe Brown Ministries Inc",
+                "lat": 27.9703181,
+                "lng": -82.4278724,
+                "description": "https://abebrown.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Chainless Change",
+                "lat": 26.1783232,
+                "lng": -80.2505584,
+                "description": "https://ccifl.org/contact-us/",
+                "category": "Partners"
+        },
+        {
+                "name": "Community Spring",
+                "lat": 29.6535445,
+                "lng": -82.3272435,
+                "description": "https://www.csgnv.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Connections First",
+                "lat": 30.4381828,
+                "lng": -84.2806235,
+                "description": "Contact:<br><br>PO Box 12721<br>Tallahassee, FL 32317-2721<br>office@connectionfirst.org<br><br>If you or someone you care about has been involved in a situation where harm was caused or experienced\u2014whether through a criminal offense or community conflict\u2014Connection First may be able to help.<br><br>We offer two restorative approaches to address harm and promote healing:<br><br>Restorative Justice (RJ)<br>For criminal legal system cases in Florida\u2019s Second Judicial Circuit (Leon, Franklin, Gadsden, Jefferson, Liberty, and Wakulla counties)<br><br>RJ is a voluntary, facilitated process that brings together those responsible for harm and those impacted\u2014when appropriate\u2014to promote accountability, healing, and meaningful repair. These services are free and available through referrals from attorneys, judges, system partners.<br><br>Restorative Dialogue<br>For interpersonal or community conflicts outside the legal system<br><br>If you're navigating a situation that feels overwhelming\u2014such as a personal conflict, workplace dispute, or harm within a group or organization\u2014Restorative Dialogue offers a safe, supportive space to address the harm, take accountability, and explore repair. Referrals are welcome from individuals, organizations, or community partners.",
+                "category": "Partners"
+        },
+        {
+                "name": "Correctional Rehabilitation Services",
+                "lat": 30.4381828,
+                "lng": -84.2806235,
+                "description": "https://www.coreservices.us/level-up-with-ease<br><br>A self-directed digital program for individuals to navigate challenging times and gain more control of their future by leveling up with EASE.<br><br>Contact:\u00a0https://www.coreservices.us/contact",
+                "category": "Partners"
+        },
+        {
+                "name": "Exchange for Change",
+                "lat": 25.7773697,
+                "lng": -80.2642345,
+                "description": "",
+                "category": "Partners"
+        },
+        {
+                "name": "Horizon Communities Corp",
+                "lat": 30.4634256,
+                "lng": -84.2840298,
+                "description": "https://www.horizoncommunities.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Inc. to Inc.",
+                "lat": 27.9938292,
+                "lng": -82.3942965,
+                "description": "https://inctoinc.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Innocence Project of Florida",
+                "lat": 30.4412837,
+                "lng": -84.2643626,
+                "description": "https://www.floridainnocence.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Florida Cares",
+                "lat": 26.7144532,
+                "lng": -80.0549456,
+                "description": "POST OFFICE BOX 211174, WEST PALM BEACH, FL 33421<br><br>https://floridacarescharity.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Florida Rights Restoration Coalition",
+                "lat": 28.5096827,
+                "lng": -81.427455,
+                "description": "https://floridarrc.com",
+                "category": "Partners"
+        },
+        {
+                "name": "Formerly Incarcerated Convicted People People & Families Movement\u00a0",
+                "lat": 28.4500428,
+                "lng": -81.5635417,
+                "description": "The Formerly Incarcerated, Convicted People and Families Movement (FICPFM) is a national network of civil and human rights organizations led by people with conviction histories and their family members. We are committed to creating safer and healthier communities and transforming the criminal legal system. We advocate legislatively and judicially through direct organizing and stakeholder education in the communities where we live and serve.<br><br>ficpfm.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Joseph House",
+                "lat": 30.467927,
+                "lng": -84.2791288,
+                "description": "We know there is a problem and we are committed to change.<br>Florida\u2019s incarceration rate exceeds every country on the planet. In this era of mass incarceration, when millions are warehoused in prisons and jails, the dignity of the human person is compromised.<br><br>In a process Joseph House calls accompaniment, we prioritize the material, relational, and spiritual needs of the human person by walking with them as friends and advocates as they rejoin us in free society.<br><br>Our approach understands the past, recognizes the trauma of the prisoner, and strives for truth and reconciliation.",
+                "category": "Partners"
+        },
+        {
+                "name": "Leap For Ladies",
+                "lat": 25.7082905,
+                "lng": -80.2877488,
+                "description": "https://leapforladies.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Miami North Community Release Center",
+                "lat": 25.8112217,
+                "lng": -80.3125144,
+                "description": "https://www.mtctrains.com<br><br>Contact:\u00a0jason.andrew@mtctrains.com",
+                "category": "Partners"
+        },
+        {
+                "name": "Open Books",
+                "lat": 30.423786,
+                "lng": -87.216281,
+                "description": "Open Books is a nonprofit, volunteer-run bookstore. Proceeds from the sale of books and donations support the Prison Book Project, operating since 2000.<br><br>We provide free books to improve the lives of prisoners, to provide educational resources, and to help reduce the likelihood of their returning to the prison system.",
+                "category": "Partners"
+        },
+        {
+                "name": "Operation New Hope",
+                "lat": 30.3465468,
+                "lng": -81.6542432,
+                "description": "https://operationnewhope.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Operation New Hope",
+                "lat": 28.5516984,
+                "lng": -81.3764397,
+                "description": "http://www.operationnewhope.org/",
+                "category": "Partners"
+        },
+        {
+                "name": "Operation New Hope",
+                "lat": 27.7602127,
+                "lng": -82.6597625,
+                "description": "https://operationnewhope.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Pinellas Ex-Offender Re-Entry Coalition",
+                "lat": 27.8884559,
+                "lng": -82.719763,
+                "description": "https://exoffender.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Pinellas Ex-Offender Re-Entry Coalition\n",
+                "lat": 27.754827,
+                "lng": -82.655041,
+                "description": "https://exoffender.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Pinellas Ex-Offender Re-Entry Coalition\n",
+                "lat": 28.1358766,
+                "lng": -82.7582643,
+                "description": "https://exoffender.org",
+                "category": "Partners"
+        },
+        {
+                "name": "Project 180",
+                "lat": 27.336465,
+                "lng": -82.5310117,
+                "description": "Project 180 seeks to reintegrate formerly incarcerated citizens into community life.\u00a0<br><br>Write, call or email us at:<br><br>Project 180<br>PO Box 25684<br>Sarasota, FL 34277-2684<br>(941) 677-2281",
+                "category": "Partners"
+        },
+        {
+                "name": "Promising People",
+                "lat": 28.6571401,
+                "lng": -81.3433483,
+                "description": "https://promisingpeople.com/contact-us/",
+                "category": "Partners"
+        },
+        {
+                "name": "People of Purpose",
+                "lat": 26.6845104,
+                "lng": -80.6675577,
+                "description": "People of Purpose, Inc.<br>P.O. Box 2835<br>Belle Glade, FL 33430<br><br>561.530.9169<br>wfreeman@peopleofpurposefl.org<br>https://www.peopleofpurposefl.org/",
+                "category": "Partners"
+        },
+        {
+                "name": "Reentry Alliance Pensacola - REAP",
+                "lat": 30.4278999,
+                "lng": -87.2309253,
+                "description": "https://www.reapreentry.org",
+                "category": "Partners"
+        },
+        {
+                "name": "RE-ENTRY ONE",
+                "lat": 25.7737878,
+                "lng": -80.1879712,
+                "description": "Contact:\u00a0kris@reentryone.org<br><br>Re-Entry One Inc. is a grassroots non-profit organization specializing in filling the service gaps for returning citizens transitioning home in Florida. <br> <br>Re-Entry One Inc. was founded in 2020 by Giovanni Sairras in hopes of filling the service gaps that returning citizens in Florida experience.<br><br>MISSION STATEMENT: Re-Entry One Inc. is dedicated to addressing Florida's challenge of recidivism by providing comprehensive reentry support services with a commitment to equity and sustainability. We strive to ensure that all returning residents, regardless of background or circumstances, have equal access to the resources and opportunities needed for successful reintegration into their communities.",
+                "category": "Partners"
+        },
+        {
+                "name": "Released Reentry",
+                "lat": 29.6903657,
+                "lng": -82.3394415,
+                "description": "https://releasedreentry.org",
+                "category": "Partners"
+        },
+        {
+                "name": "R.E.S.T.O.R.E. Duval",
+                "lat": 30.3297566,
+                "lng": -81.6591529,
+                "description": "Rebuilding life after incarceration is a daunting journey, filled with countless challenges. At R.E.S.T.O.R.E., we are dedicated to offering formerly incarcerated women not just a place to stay but a safe and compassionate home where they can heal, grow, and rediscover their potential.<br><br>Our residential homes provide a stable foundation where each woman receives personalized support, empowering her to rebuild her life with dignity and hope.<br><br>Contact: info@restoreduval.com<br> (904) 210-4693\u00a0",
+                "category": "Partners"
+        },
+        {
+                "name": "REfire Culinary",
+                "lat": 30.4381828,
+                "lng": -84.2806235,
+                "description": "Jumpstart your culinary career with REfire Culinary\u2014an eight-week, no-cost program providing professional training, certifications, and employment support for individuals with felony convictions, empowering you to thrive in the hospitality industry.<br><br>Mailing address<br><br>1700 N. Monroe St., Ste. 11-220<br>Tallahassee, FL 32303<br><br><br>Telephone: (850) 739-9609",
+                "category": "Partners"
+        },
+        {
+                "name": "The House of Grace, Inc.",
+                "lat": 27.7614602,
+                "lng": -82.6631927,
+                "description": "The House of Grace empowers individuals impacted by trauma, addiction, abuse, and incarceration to rebuild their lives through compassion, support, and<br>second chances.<br><br>thehouseofgraceinfo@gmail.com",
+                "category": "Partners"
+        },
+        {
+                "name": "FSU: Institute for Arts & Art Therapy with the Imprisoned",
+                "lat": 30.4858283,
+                "lng": -84.3183912,
+                "description": "The Institute for Arts & Art Therapy with the Imprisoned (AATI) is dedicated to creating opportunities for incarcerated individuals around the globe to engage with the arts. Through programs across the US and by engaging with partners and collaborating agencies around the world, we are excited to extend our reach and partner with mental health practitioners, artists, students and carceral institutions to expand access to art and art therapy.<br><br>aati@cfa.fsu.edu",
+                "category": " Programs"
+        },
+        {
+                "name": "MDC: Exchange for Change",
+                "lat": 25.777559,
+                "lng": -80.1910265,
+                "description": "Contact:kathie@exchange-for-change.org<br><br>At Exchange for Change, we're committed to fostering spaces for creative and intellectual exploration. We stand firm in the belief that education is a fundamental human right. Our approach values each individual voice, offering our learners a platform to share their perspectives free from the worry of stigma. We envision a world where open dialogue and mutual respect pave the way for vibrant, secure communities.<br><br>Exchange for Change offers educational and communication skills-building courses to incarcerated students to amplify and bring their voices to the outside. Through advocacy and education, Exchange for Change provides vision and understanding on both sides of the fence.",
+                "category": " Programs"
+        },
+        {
+                "name": "MDC: Institute for Educational Empowerment",
+                "lat": 25.777559,
+                "lng": -80.1910265,
+                "description": "The Institute for Educational Empowerment (IEE) brings the mission and vision of Miami Dade College to an underserved population right in our very community who reside in correctional institutions in South Florida.<br><br>Contact Information:<br><br>Minca Davis-Brantley<br>(305) 237- 1876<br>mdavisbr@mdc.edu<br><br>Professor Samantha Carlo<br>(305) 237- 8072<br>scarlo1@mdc.edu",
+                "category": " Programs"
+        },
+        {
+                "name": "SFC: Freedom to Learn",
+                "lat": 29.6815429,
+                "lng": -82.4316617,
+                "description": "https://www.sfcollege.edu/freedom-to-learn/<br><br><br>Freedom to Learn started as a grant project designed to meet three needs. First, it aimed to increase public understanding of incarceration in Florida, its impact on our communities, and the role that education can play in reducing rates of recidivism and promoting safer, stronger communities. Second, it sought to raise the voices of current and formerly incarcerated individuals, especially current and former Santa Fe College students with carceral experience, to help inform ways Santa Fe College can take to support this segment of their student population. Third, it aimed to shine a spotlight on the obstacles faced by those with carceral experience in gaining access to education and resources that support their successful re-entry into the community post-incarceration.",
+                "category": " Programs"
+        },
+        {
+                "name": "Stetson: Community Education Project",
+                "lat": 29.0348895,
+                "lng": -81.3031912,
+                "description": "The Community Education Project at Stetson University offers comprehensive liberal arts education within Florida\u2019s prison system. We work with students to facilitate personal and intellectual development and contribute to the enrichment of our communities.<br><br>https://www.stetson.edu/other/cep/contactus.php<br><br>Please send inquiries to:<br><br>Stetson University<br>Elizabeth Hall #207<br>421 N. Woodland Blvd.<br>Unit 8325<br>DeLand, FL 32723<br><br>Phone: (386) 822-7939<br><br>Phone Operating Hours:<br><br>Mondays and Wednesdays 10:00 a.m.-12 p.m.<br>Fridays 12:00 p.m.-2:30 p.m.<br>Email: communityeducation@stetson.edu.",
+                "category": " Programs"
+        },
+        {
+                "name": "USF: AiR",
+                "lat": 28.0622334,
+                "lng": -82.4135057,
+                "description": "AiR is an employment-focused prison reentry initiative in which incarcerated individuals at three state prisons participate in a 13-week course designed to prepare them for release. Simultaneously, undergraduate students enrolled in a USF course study their cases and support AiR participants by developing personalized reentry plans and resumes.<br><br>Contact: jaynes@usf.edu<br>rennosantos@usf.edu",
+                "category": " Programs"
+        },
+        {
+                "name": "USF: Entrepreneurial Business in Prison Program\n",
+                "lat": 27.3918952,
+                "lng": -82.562828,
+                "description": "Entrepreneurial Business in Prison Program<br><br>Contact: AnnMarie Gunn, Susan Bennett<br>Email: gunn@usf.edu or sbennet3@usf.edu",
+                "category": " Programs"
+        },
+        {
+                "name": "UCF: Florida Prison Education Project",
+                "lat": 28.603346,
+                "lng": -81.2025414,
+                "description": "https://cah.ucf.edu/fpep/<br><br>Contact: FPEP@ucf.edu<br><br>The Florida Prison Education Project provides educational opportunities to incarcerated and formerly incarcerated people in Florida and researches the societal benefits of prison education by:<br><br>Offering college-level courses to those who are incarcerated and providing those who have been released from prison the opportunity to continue their education.<br>Developing curricular support and engaging UCF faculty and students in prison education and related areas of civic engagement.<br>Supporting research on prison education, recidivism, and mass incarceration.",
+                "category": " Programs"
+        },
+        {
+                "name": "UWF: Inside-Out Prison Exchange Program",
+                "lat": 30.5467587,
+                "lng": -87.2174369,
+                "description": "The Inside-Out Prison Exchange Program\u00ae is an international initiative that encourages dialogue and education among incarcerated individuals and university students. UWF currently offers the first and only course in the region.<br><br><br>Contact:\u00a0jbrinkley@uwf.edu<br><br>https://news.uwf.edu/uwf-offers-regions-first-inside-out-prison-exchange-course/",
+                "category": " Programs"
+        },
+        {
+                "name": "E4C: Avon Park CI",
+                "lat": 27.6621387,
+                "lng": -81.3597503,
+                "description": "https://www.exchange-for-change.org",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "E4C: Everglades CI",
+                "lat": 25.7497243,
+                "lng": -80.4919468,
+                "description": "https://www.exchange-for-change.org",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "E4C: Lowell CI",
+                "lat": 29.3111171,
+                "lng": -82.1983655,
+                "description": "https://www.exchange-for-change.org",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "E4C: Homestead CI",
+                "lat": 25.4138124,
+                "lng": -80.4984553,
+                "description": "https://www.exchange-for-change.org",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FPEP: Avon Park CI",
+                "lat": 27.6621387,
+                "lng": -81.3597503,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FPEP: Central Florida Reception Center",
+                "lat": 28.4633896,
+                "lng": -81.1541366,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FPEP: Hardee CI",
+                "lat": 27.5904433,
+                "lng": -82.0147945,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FPEP: Hernando CI",
+                "lat": 28.4830854,
+                "lng": -82.4541463,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FPEP: Lake CI",
+                "lat": 28.6229661,
+                "lng": -81.7650309,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FPEP: Polk CI",
+                "lat": 28.1915708,
+                "lng": -81.7858217,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FPEP: Zephyrhills CI",
+                "lat": 28.1978703,
+                "lng": -82.1970567,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: Columbia CI",
+                "lat": 43.5650782,
+                "lng": -89.4925371,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: Holmes CI",
+                "lat": 30.7586889,
+                "lng": -85.6699882,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: DeSoto CI",
+                "lat": 27.2077618,
+                "lng": -81.6667977,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: Charlotte CI",
+                "lat": 26.8045727,
+                "lng": -81.9034428,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: Florida Women's Reception Center",
+                "lat": 29.3099196,
+                "lng": -82.1883848,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: Lowell Correctional Institute",
+                "lat": 29.3111171,
+                "lng": -82.1983655,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: Marion CI",
+                "lat": 29.3060321,
+                "lng": -82.1768417,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program:Jackson Correctional Institution",
+                "lat": 30.9688028,
+                "lng": -85.1678698,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "FSU/FDC Art Therapy in Prisons Program: Suwannee CI",
+                "lat": 30.2350251,
+                "lng": -82.8700585,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "IEE: Everglades CI",
+                "lat": 25.7497243,
+                "lng": -80.4919468,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "Judson College: Lowell CI",
+                "lat": 29.3111171,
+                "lng": -82.1983655,
+                "description": "https://www.sebts.edu/news-and-events/headlines/2024/08/judson-college-launches-womens-prison-program-in-florida/",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "Stetson: Tomoka CI",
+                "lat": 29.1514046,
+                "lng": -81.15687,
+                "description": "",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "UWF: Santa Rosa CI",
+                "lat": 30.6452916,
+                "lng": -86.9684485,
+                "description": "https://news.uwf.edu/uwf-offers-regions-first-inside-out-prison-exchange-course/",
+                "category": "Prisons with Programs"
+        },
+        {
+                "name": "Apalachee Correctional Institution West Unit",
+                "lat": 30.710795,
+                "lng": -84.889787,
+                "description": "Address: 52 West Unit Drive Sneads, Florida 32460-4165<br>Warden: David Maddox<br>Phone:\u00a0(850) 593-9702<br>Email:\u00a0ApalacheeCI.WardenOffice@fdc.myflorida.com<br>Population: 680 (adult male)<br><br>Academic Programs<br>ITAED (ABE/GED)<br>Literacy (MLP)<br>TABE and GED3 Testing<br><br>https://www.fdc.myflorida.com/institutions/institutions-list/apalachee-correctional-institution-west-unit\u00a0",
+                "category": "Prisons"
+        },
+        {
+                "name": "Avon Park Correctional Institution",
+                "lat": 27.662138,
+                "lng": -81.359751,
+                "description": "Address:\u00a08100 Highway 64 East Avon Park, Florida 33825<br>Warden: Jacob Dawson<br>Phone:\u00a0(863) 452-8801<br>Email:\u00a0AvonParkCI.WardenOffice@fdc.myflorida.com\u00a0<br>Population: 956 (adult male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Mandatory Literacy Program<br>Special Education Services<br>Title I Services<br><br>Career and Technical Education Programs<br>Printing & Arts Graphics<br>Residential Carpentry<br>Welding Technology<br><br>https://www.fdc.myflorida.com/institutions/institutions-list/503",
+                "category": "Prisons"
+        },
+        {
+                "name": "Baker Correctional Institution",
+                "lat": 30.214487,
+                "lng": -82.374476,
+                "description": "Address<br>20706 U.S. Highway 90 West Sanderson, Florida 32087-2359<br>Phone:\u00a0 (386) 719-4500<br><br>Temporarily Closed<br><br><br><br>https://fdc.myflorida.com/institutions/institutions-list/279",
+                "category": "Prisons"
+        },
+        {
+                "name": "Bay Correctional Facility",
+                "lat": 30.266532,
+                "lng": -85.505662,
+                "description": "Address<br>5400 Bayline Drive Panama City, Florida 32404-5492<br>Warden: Jesse Williams<br>Phone: (850) 769-1455<br>Email:\u00a0Jesse.Williams@mtctrains.com<br>Population: 985 (adult male)<br><br>Academic Programs<br>Adult Basic Education<br>Aztec<br>General Educational Development (GED)<br>Open Office<br>Paxen Buss/Focus<br>Reading Horizons<br>Typing Master Pro<br><br>Vocational Programs<br>FDE Horticulture/Landscape and Turf Management<br>Technology Support Services<br><br>https://fdc.myflorida.com/institutions/institutions-list/112",
+                "category": "Prisons"
+        },
+        {
+                "name": "Blackwater River Correctional Facility",
+                "lat": 30.645821,
+                "lng": -86.951043,
+                "description": "Address<br>5914 Jeff Ates Road Milton, Florida 32583-0000<br>Warden: Terry Dudley<br>Phone:\u00a0(850) 983-4100<br>Email:\u00a0widudley@geogroup.com\u00a0<br>Population: 2,000<br><br>Academic Programs<br>Pre-GED/GED<br>\"ABE\" Adult Basic Education<br><br>Vocational Programs<br>Barbering<br>Desktop publishing<br>Electrical - Residential<br>Environmental Services<br>Global Logistics<br>Technical Support Specialist<br><br>https://fdc.myflorida.com/institutions/institutions-list/185",
+                "category": "Prisons"
+        },
+        {
+                "name": "Calhoun Correctional Institution",
+                "lat": 30.408688,
+                "lng": -85.064783,
+                "description": "Address<br>19562 SE Institution Dr. Blountstown, Florida 32424-5156<br>Warden:\u00a0Lorie Lykins<br>Phone:\u00a0(850) 237-6500<br>Email:\u00a0lorie.lykins@fdc.myflorida.com<br>Population: 1,221<br><br>Academic Programs<br>Adult Basic Education (ABE)<br>Comprehensive Adult Student Assessment Systems (CASAS)<br>General Educational Development (GED)<br>Mavis Beacon Typing<br>Online Career Skills, Industry Credentials and Academic Support (ATLO)<br>Reading Literacy<br><br>Vocational Programs<br>Construction Technology<br>Graphic Arts<br>Landscape / Turf Management<br>Printing<br>Web Design<br><br>https://fdc.myflorida.com/institutions/institutions-list/105",
+                "category": "Prisons"
+        },
+        {
+                "name": "Charlotte Correctional Institution",
+                "lat": 26.804571,
+                "lng": -81.903528,
+                "description": "Address<br>33123 Oil Well Road Punta Gorda, Florida 33955-9701<br>Warden:\u00a0William \"Scott\" Payne<br>Phone:\u00a0(941) 833-8100<br>Email:\u00a0CharlotteCI.WardenOffice@fdc.myflorida.com<br>Population: 1,382 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Continuing Education<br>General Educational Development<br>Mandatory Literacy<br>Special Education Services<br>Title 1 Services<br><br>Vocational Programs<br>CPR<br>Entrepreneurship<br>OSHA<br><br><br><br><br>https://fdc.myflorida.com/institutions/institutions-list/510",
+                "category": "Prisons"
+        },
+        {
+                "name": "Century Correctional institution",
+                "lat": 30.9581256,
+                "lng": -87.292989,
+                "description": "Address<br>400 Tedder Road Century, Florida 32535-3659<br>Warden: Robert Flores<br>Email:\u00a0CenturyCI.WardenOffice@fdc.myflorida.com<br>Phone:\u00a0(850) 256-2600<br>Population: 1,345 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Library Literacy Program<br>Technology Lab for Continued Education Post HS/GED<br><br>Vocational Programs<br>HBI-Residential Carpentry/Cabinetmaking<br>IN2Work - Aramark<br>Northwest Florida State College<br>Pensacola State College - PRIDE Tiny Homes<br>Small Business Certification",
+                "category": "Prisons"
+        },
+        {
+                "name": "Columbia Correctional Institution",
+                "lat": 30.193184,
+                "lng": -82.502768,
+                "description": "Address<br>216 S.E. Corrections Way Lake City, Florida 32025-2013<br>Warden: Shawn Swain<br>Phone:\u00a0(386) 754-7600<br>Email:\u00a0ColumbiaCI.WardenOffice@fdc.myflorida.com<br>Population: 1,427 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Literacy Program<br>Special Education Services<br>Title 1 Services<br><br>Vocational Programs<br>Applied Information Technology<br>Masonry Brick and Block<br><br>https://fdc.myflorida.com/institutions/institutions-list/201",
+                "category": "Prisons"
+        },
+        {
+                "name": "Cross City Corrections Department",
+                "lat": 29.634604,
+                "lng": -83.09873,
+                "description": "Address<br>568 N.E. 255th Street Cross City, Florida 32628<br>Warden: Jeff Kennedy<br>Phone:\u00a0(352) 498-4444<br>Email:\u00a0CrossCityCI.WardenOffice@fdc.myflorida.com<br>Population: (Adult Male)<br>Correctional Institution: 1,022<br>Work Camp: 280<br><br>Academic Programs<br>Adult Basic Education (ITA)<br>General Educational Development (GED)<br>Volunteer Literacy Program<br><br>Vocational Programs<br>Automotive Collision Technology<br>Brick & Block Masonry<br>Carpentry<br>Underground Utilities<br><br>Polk State College Programs<br>CPR/First Aid<br>OSHA 10<br>Underground Utilities<br>Warehouse Logistics<br><br><br>https://fdc.myflorida.com/institutions/institutions-list/211",
+                "category": "Prisons"
+        },
+        {
+                "name": "Dade Correctional Institution",
+                "lat": 25.415335,
+                "lng": -80.49994,
+                "description": "Address<br>19000 S.W. 377th Street Florida City, Florida 33034-6409<br>Warden: Francisco Acosta<br>Phone:\u00a0(305) 242-1900<br>Email:\u00a0DadeCI.WardenOffice@fdc.myflorida.com<br>Population: 1,521 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Compass 100 Program<br>GED Class<br>Pre-GED Class<br>Re-entry Program<br>Volunteer Literacy Program<br><br>https://fdc.myflorida.com/institutions/institutions-list/463",
+                "category": "Prisons"
+        },
+        {
+                "name": "Desoto Annex Correctional Institution",
+                "lat": 27.205833,
+                "lng": -81.663333,
+                "description": "Address<br>13617 S.E. Highway 70 Arcadia, Florida 34266-7800<br>Warden: Shane Baker<br>Phone:\u00a0(863) 494-3727<br>Email:\u00a0DeSotoCI.WardenOffice@fdc.myflorida.com<br>Population: 1,453 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Special Education Services<br>Title I Services<br>Mandatory Literacy<br><br>Vocational Programs<br>Welding Technology<br>Building Construction Technology<br><br>https://fdc.myflorida.com/institutions/institutions-list/564",
+                "category": "Prisons"
+        },
+        {
+                "name": "Everglades Correctional Institution",
+                "lat": 25.749724,
+                "lng": -80.491947,
+                "description": "Address<br>1599 S.W. 187th Avenue Miami, Florida 33194<br>Warden:\u00a0Herman Rogers<br>Phone:\u00a0(305) 228-2000<br>Email:\u00a0EvergladesCI.WardenOffice@fdc.myflorida.com<br>Population: 1,663 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Miami-Dade College 2nd Chance Program<br>Pre-GED<br>Volunteer Literacy Program<br><br>https://fdc.myflorida.com/institutions/institutions-list/401",
+                "category": "Prisons"
+        },
+        {
+                "name": "Everglades Re-Entry Center",
+                "lat": 25.749818,
+                "lng": -80.494912,
+                "description": "Address<br>1601 SW 187th Avenue Miami, Florida 33194<br>Warden: Herman Rogers<br>Phone:\u00a0(305) 480-4400<br>Email:\u00a0EvergladesCI.WardenOffice@fdc.myflorida.com<br>Population: 432 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education (ABE)<br>General Educational Development (GED)<br>Interactive Journaling<br>MDC Second Chance Pell Grant Program<br><br>Vocational Programs<br>ATLO<br>Craft Construction<br>CPR<br>Electrical Program<br>Entrepreneurship<br>Forklift<br>HVAC<br>Infrastructure/Underground Utilities<br>Landscape and Turf Management<br>Small Appliances<br>Solar Panels<br><br>https://fdc.myflorida.com/institutions/institutions-list/441",
+                "category": "Prisons"
+        },
+        {
+                "name": "Florida State Prison",
+                "lat": 30.058011,
+                "lng": -82.182694,
+                "description": "Address<br>23916 NW 83rd Ave Raiford, Florida 32083<br>Warden: David Allen<br>Phone:\u00a0(904) 368-2500<br>Email:\u00a0FSP.WardenOffice@fdc.myflorida.com<br>Population: 1,460 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education (Close Management & Open Population)<br>Continuing Education (Close Management)<br>General Educational Development (GED) (Close Management & Open Population)<br>Inmate Teaching Assistant Program (ITA)<br>Special Education Services (Close Management)<br>Voluntary Literacy (Close Management and Open Population)<br><br>https://fdc.myflorida.com/institutions/institutions-list/205",
+                "category": "Prisons"
+        },
+        {
+                "name": "FDC Central Florida Reception Center East",
+                "lat": 28.461498,
+                "lng": -81.15063,
+                "description": "Address<br>7000 H C Kelley Rd. Orlando, Florida 32831-2518<br>Warden: Jess Baldridge<br>Phone:\u00a0407) 207-7777<br>Email:\u00a0CFRC.WardenOffice@fdc.myflorida.com<br>Population: 1,659 (Adult Male)<br><br>Academic Programs<br>ATLO (East Unit)<br>GED Main Unit Reception - affording reception inmates the opportunity to obtain their GED while in the reception process.<br>OSHA (East Unit)<br>Special Education Screening (21 & Under Special Education Verification)<br><br>https://fdc.myflorida.com/institutions/institutions-list/320",
+                "category": "Prisons"
+        },
+        {
+                "name": "Florida Women's Reception Center",
+                "lat": 29.30992,
+                "lng": -82.188385,
+                "description": "Address<br>3700 NW 111th Place Ocala, Florida 34482-1479<br>Warden: Nan Jeffcoat<br>Phone:\u00a0(352) 840-8000<br>Email:\u00a0FloridaWomen'sRC.Warden'sOffice@fdc.myflorida.com<br>Population: 1,235 (Adult Female)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Special Education Screening (Child Find)<br><br>https://fdc.myflorida.com/institutions/institutions-list/368",
+                "category": "Prisons"
+        },
+        {
+                "name": "Franklin Correctional Institution",
+                "lat": 29.879996,
+                "lng": -84.645876,
+                "description": "Address<br>1760 Highway 67 North Carrabelle, Florida 32322<br>Warden:\u00a0KeyannaShabar Clack<br>Phone:\u00a0(850) 697-1100<br>Email:\u00a0FranklinCI.WardenOffice@fdc.myflorida.com<br>Population: 1,039 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>ATLO Learning Lab<br>Basic Literacy Program<br>General Educational Development (GED)<br>Volunteer Literacy Program<br><br>Vocational Programs<br>Construction Core (Goodwill Planning)<br>Diesel Service Technician<br><br>://fdc.myflorida.com/institutions/institutions-list/113",
+                "category": "Prisons"
+        },
+        {
+                "name": "Gadsden Re-Entry Center",
+                "lat": 30.546711,
+                "lng": -84.495669,
+                "description": "Address<br>6044 Greensboro Highway Quincy, Florida 32351-9100<br>Warden: Jerry Buscher<br>Phone:\u00a0(850) 875-9701<br>Email:\u00a0Jerry.Buscher@mtctrains.com<br>Population: 1,250 (Adult Female)<br><br>Academic Programs<br>Adult Basic Education/GED<br>Literacy<br>Post Secondary<br>Tutoring<br><br>Vocational Programs<br>Cosmetology with onsite Board testing by DBPR<br>Culinary Arts with ServSafe testing onsite<br>Facial Specialty (Esthetician) registration with the State<br>Global Logistics Technology & Supply Chain<br>Horticulture<br><br>https://fdc.myflorida.com/institutions/institutions-list/111",
+                "category": "Prisons"
+        },
+        {
+                "name": "Graceville Correctional Facility",
+                "lat": 30.944192,
+                "lng": -85.489371,
+                "description": "Address<br>5168 Ezell Rd. Graceville, Florida 32440<br>Warden: Michael Mashburn<br>Phone:\u00a0(850) 263-5500<br>Email:\u00a0michael.mashburn@mtctrains.com<br>Population: 1,884 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Ashland University<br>General Educational Development (GED)<br>Mandatory Literacy Program<br><br>Vocational Programs<br>Auburn K-9 Program<br>Barber<br>Commercial Driver\u2019s License<br>Landscape Management<br>Technical Support Services<br><br>https://fdc.myflorida.com/institutions/institutions-list/159",
+                "category": "Prisons"
+        },
+        {
+                "name": "Hamilton Correctional Facility",
+                "lat": 30.504667,
+                "lng": -82.963194,
+                "description": "Address<br>10650 S.W. 46th Street Jasper, Florida 32052-1360<br>Warden: Paul Allen<br>Phone:\u00a0(386) 792-5151<br>Email:\u00a0HamiltonCI.WardenOffice@fdc.myflorida.com<br>Population: 2,291 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Special Education<br><br>Vocational Programs<br>ATLO Software Learning Lab<br>Entrepreneurship/Small Business<br>IN2WORK<br>Information Technology Applied Information<br>Introduction to Construction<br>Irrigation I & II<br>Logistics<br>NCCER Core Construction<br>OSHA 10 Class<br><br>https://fdc.myflorida.com/institutions/institutions-list/215",
+                "category": "Prisons"
+        },
+        {
+                "name": "Hardee Correctional Institution",
+                "lat": 27.59051,
+                "lng": -82.014796,
+                "description": "Address<br>6901 State Road 62 Bowling Green, Florida 33834-9505<br>Warden: Christopher Edelen<br>Phone:\u00a0(863) 767-3100<br>Email:\u00a0HardeeCI.WardenOffice@fdc.myflorida.com<br><br>Academic Programs<br>Adult Basic Education (Close Management and Open Population)<br>General Education Development (GED) (Close Management and Open Population)<br>Inmate Tutor Assistant (ITA)<br>Title I Services (Close Management and Open Population)<br><br>Vocational Programs<br>Carpentry<br><br>https://fdc.myflorida.com/institutions/institutions-list/501",
+                "category": "Prisons"
+        },
+        {
+                "name": "Hernando Correctional Institution",
+                "lat": 28.483085,
+                "lng": -82.454146,
+                "description": "Address<br>16415 Spring Hill Drive Brooksville, Florida 34604-8167<br>Warden:\u00a0Tamera Poynter<br>Phone:\u00a0(352) 754-6715<br>Email:\u00a0HernandoCI.WardenOffice@fdc.myflorida.com<br>Population: 431 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Education Development (GED)<br><br>Vocational Programs<br>Advanced Landscaping<br>Heavy Equipment Operator<br><br>https://fdc.myflorida.com/institutions/institutions-list/336",
+                "category": "Prisons"
+        },
+        {
+                "name": "Holmes Correctional Institution",
+                "lat": 30.758689,
+                "lng": -85.669988,
+                "description": "Address<br>3142 Thomas Drive Bonifay, Florida 32425-0190<br>Warden: Kelly Watkins<br>Phone: (850) 547-8600<br>Email:\u00a0HolmesCI.WardenOffice@fdc.myflorida.com<br>Population: 1,185 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education (Main Unit & Work Camp)<br>General Educational Development (GED) (Main Unit & Work Camp)<br>Special Education Services<br>Title I Services<br><br>Career & Technical Education (CTE) / Workforce Development Programs<br>Automotive Collision Repair & Refinishing<br>Heating, Ventilation, Air-Conditioning/Refrigeration (HVAC)<br>Welding Technology<br><br>College/University Partnership Programs<br>Art Therapy (FSU)<br>Entrepreneurship & Small Business (NWF State College)<br><br>https://fdc.myflorida.com/institutions/institutions-list/107",
+                "category": "Prisons"
+        },
+        {
+                "name": "Homestead Correctional Institution FDC",
+                "lat": 25.413812,
+                "lng": -80.498455,
+                "description": "Address<br>19000 S.W. 377th Street Florida City, Florida 33034-6409<br>Warden: Alonzo Horner<br>Phone:\u00a0(305) 242-1770<br>Email:\u00a0HomesteadCI.WardenOffice@fdc.myflorida.com<br>Population: 668 (Adult Female)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Mandatory Literacy Program<br>Volunteer Literacy Program<br><br>Vocational Programs<br>Cosmetology<br>Entrepreneurship<br><br>https://fdc.myflorida.com/institutions/institutions-list/419",
+                "category": "Prisons"
+        },
+        {
+                "name": "Jackson Correctional Institution",
+                "lat": 30.968804,
+                "lng": -85.16787,
+                "description": "Address<br>5563 10th Street Malone, Florida 32445-3144<br>Warden: Heath Holland<br>Phone:\u00a0(850) 569-5260<br>Email:\u00a0JacksonCI.WardenOffice@fdc.myflorida.com<br>Population: 1,346 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Correspondence Courses<br>General Educational Development (GED)<br>Mandatory Literacy Program<br>Online Career Skills, Industry Credentials and Academic Support (ATLO)<br><br>https://fdc.myflorida.com/institutions/institutions-list/104",
+                "category": "Prisons"
+        },
+        {
+                "name": "Jefferson Correctional Institute",
+                "lat": 30.51004,
+                "lng": -83.798309,
+                "description": "Address<br>1050 Big Joe Road Monticello, Florida 32344-0430<br>Warden: Timothy Mills<br>Phone: (850) 342-0500<br>Email:\u00a0JeffersonCI.WardenOffice@fdc.myflorida.com<br><br>Population: 1,111 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>ESL Class (English as a Second Language)<br>General Educational Development (GED)<br>Literacy<br><br>https://fdc.myflorida.com/institutions/institutions-list/103",
+                "category": "Prisons"
+        },
+        {
+                "name": "Lancaster Correctional Institution",
+                "lat": 29.610144,
+                "lng": -82.863646,
+                "description": "Address<br>3449 S.W. State Road 26 Trenton, Florida 32693-5641<br>Warden: Shannon Varnes<br>Phone:(352) 463-4100<br>Email:\u00a0LancasterCI.WardenOffice@fdc.myflorida.com<br>Population: 544 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Special Education Services<br>Title I Services<br><br>Career Technical Education (CTE) Programs<br>Basic Dog Obedience Training Program<br>Commercial Foods and Culinary Arts<br>Environmental Services<br>Marine Service Technology<br>Masonry<br><br>https://fdc.myflorida.com/institutions/institutions-list/281",
+                "category": "Prisons"
+        },
+        {
+                "name": "Lake City Correctional Facility",
+                "lat": 30.193718,
+                "lng": -82.507416,
+                "description": "Address<br>7906 East Highway 90 Lake City, Florida 32055-6290<br>Warden: Lakichia Wilson<br>Phone:\u00a0(386) 755-3379<br>Email:lakichia.wilson@corecivic.com<br>Population: 894 (Males aged 18-24)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Volunteer Literacy Program<br><br>Vocational Programs<br>Barbering<br>Commercial Foods and Culinary Arts<br>Environmental Services<br>HVAC<br>Tile Setting<br><br>https://fdc.myflorida.com/institutions/institutions-list/219",
+                "category": "Prisons"
+        },
+        {
+                "name": "Lake Correctional Institution",
+                "lat": 28.622966,
+                "lng": -81.765031,
+                "description": "Address<br>19225 U.S. Highway 27 Clermont, Florida 34715-9025<br>Warden: David Colon<br>Phone: (352) 394-6146<br>Email:\u00a0LakeCI.WardenOffice@fdc.myflorida.com<br>Population: 570 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Correspondence Courses<br>General Educational Development (GED)<br>Special Education Services<br>Tutoring<br><br>https://fdc.myflorida.com/institutions/institutions-list/312",
+                "category": "Prisons"
+        },
+        {
+                "name": "Lawtey Correctional Institution",
+                "lat": 30.03278,
+                "lng": -82.071354,
+                "description": "Address<br>22298 NE CR 200B Lawtey, Florida 32058<br>Warden: Randall Polk<br>Phone:\u00a0(904) 782-2000<br>Email:\u00a0LawteyCI.WardenOffice@fdc.myflorida.com<br>Population: 834 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Ashland University Second Chance Pell Program<br>General Educational Development (GED)<br>Literacy<br><br>Vocational Programs<br>Drafting Architectural<br>HVAC<br>IN2WORK<br>NCCER Core Construction<br>OSHA 10 Class<br>Plumbing<br><br>https://fdc.myflorida.com/institutions/institutions-list/255",
+                "category": "Prisons"
+        },
+        {
+                "name": "Liberty Correctional Institution",
+                "lat": 30.465497,
+                "lng": -84.865078,
+                "description": "Address<br>11064 N.W. Dempsey Barron Road Bristol, Florida 32321-9711<br>Warden: Charles Driggers<br>Phone:\u00a0(850) 643-9400<br>Email:\u00a0LibertyCI.WardenOffice@fdc.myflorida.com<br>Population: 2,113 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Ashland University AA/BA Program<br>General Educational Development (GED)<br>IJC Barber Training<br>IJC Warehouse Training<br>Volunteer Literacy Program<br>Wellness Education<br><br>Vocational Programs<br>Applied Information Technology (LSU)<br>Culinary (Quincy Annex)<br>Masonry (Main Unit)<br>Waste Water - on the Job Training (Main Unit)<br>Welding Technology (Main Unit)<br><br>https://fdc.myflorida.com/institutions/institutions-list/120",
+                "category": "Prisons"
+        },
+        {
+                "name": "Lowell Correctional Institute",
+                "lat": 29.311117,
+                "lng": -82.198366,
+                "description": "Address<br>11120 NW Gainesville Rd. Ocala, Florida 34482-1479<br>Warden: Shellie Baker<br>Phone:\u00a0(352) 690-8900<br>Email:\u00a0LowellCI.WardenOffice@fdc.myflorida.com<br>Population: 968 ( Female aged 14 - 24)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Judson College<br>Special Education Services<br>Title I Services<br>Volunteer Literacy Program<br>Workforce Development<br><br>Vocational Programs<br>Cosmetology<br>Culinary Arts<br>Electrical<br>Equine Care Technology<br>Heavy Equipment Operating<br>Landscape Turf Management<br>Manufacturing (Polk State College)<br>Persevere<br>W.O.O.F. Advanced Dog Training/Handler<br><br>https://fdc.myflorida.com/institutions/institutions-list/314",
+                "category": "Prisons"
+        },
+        {
+                "name": "Madison Correctional Institution",
+                "lat": 30.442766,
+                "lng": -83.421052,
+                "description": "Address<br>382 Southwest MCI Way Madison, Florida 32340<br>Warden: Amelia Hill<br>Phone:\u00a0(850) 973-5300<br>Email: MadisonCI.WardenOffice@fdc.myflorida.com<br>Population: 1,054 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>ESL (English as a Second Language)<br>General Education Diploma (GED)<br>Mavis Beacon Typing Program<br>PRIDE GED Academy Program<br>Volunteer Literacy Program<br><br>Vocational Programs<br>Culinary Arts<br><br>https://fdc.myflorida.com/institutions/institutions-list/216",
+                "category": "Prisons"
+        },
+        {
+                "name": "Marion Correctional Institution\u00a0",
+                "lat": 29.305252,
+                "lng": -82.172317,
+                "description": "Address<br>3269 NW 105th Street Ocala, Florida 34475<br>Warden: Paul Kish<br>Phone:\u00a0(352) 401-6400<br>Email:\u00a0MarionCI.WardenOffice@fdc.myflorida.com\u00a0<br>Population: 1,324 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Ashland University College Program<br>General Educational Development (GED)<br>Mandatory Literacy Program<br>Special Education Services<br>Title I Services<br><br>Vocational Programs<br>Air Conditioning, Refrigeration and Heating<br>CPR/First Aid<br>Electrical Wiring<br>Heavy Equipment Operator (HEO)<br>NCCER Core Safety Course<br>Polk State Logistics CLA/CLT w/OSHA 10<br>Tremco Roofing Program<br><br>https://fdc.myflorida.com/institutions/institutions-list/304",
+                "category": "Prisons"
+        },
+        {
+                "name": "Martin Correctional Institution",
+                "lat": 27.19758,
+                "lng": -80.482658,
+                "description": "Address<br>1150 S.W. Allapattah Road Indiantown, Florida 34956-4397<br>Warden: Jeffrey Robinson<br>Phone:\u00a0(772) 597-3705<br>Email:\u00a0MartinCI.WardenOffice@fdc.myflorida.com<br>Population: 1,509 (Adult Male)<br><br>***No educational or vocational services offered<br><br>https://fdc.myflorida.com/institutions/institutions-list/430",
+                "category": "Prisons"
+        },
+        {
+                "name": "Mayo C.I. Annex",
+                "lat": 30.132756,
+                "lng": -83.305152,
+                "description": "Address<br>8784 US Highway 27 West Mayo, Florida 32066-3458<br>Warden: Monroe Barnes<br>Phone:\u00a0(386) 294-4500<br>Email:\u00a0MayoCI.WardenOffice@fdc.myflorida.com<br>Population: 1,345 (Adult Male)<br><br>Academic Programs<br>General Educational Development (GED)<br>Vocational Programs<br>Energy Technician<br>Plumbing<br><br>https://fdc.myflorida.com/institutions/institutions-list/212",
+                "category": "Prisons"
+        },
+        {
+                "name": "Moore Haven Correctional Facility",
+                "lat": 26.838374,
+                "lng": -81.120139,
+                "description": "Address<br>1282 FL-78 Moore Haven, Florida 33471<br>Warden: Micha Neal<br>Phone:\u00a0(863) 946-2420<br>Email:\u00a0mneal@geogroup.com\u00a0<br>Population: 985 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Volunteer Literacy Program<br><br>Vocational Programs<br>Barbering<br>Hospitality<br>Technical Support Services<br>Tourism/Environmental Services<br><br>https://fdc.myflorida.com/institutions/institutions-list/511",
+                "category": "Prisons"
+        },
+        {
+                "name": "New River Correctional Institution",
+                "lat": 30.061532,
+                "lng": -82.177852,
+                "description": "Address<br>8000 NW 80th Place Raiford, Florida 32083<br><br>***Temporarily Closed***<br><br>https://fdc.myflorida.com/institutions/institutions-list/210",
+                "category": "Prisons"
+        },
+        {
+                "name": "Northwest Florida Reception Center",
+                "lat": 30.517624,
+                "lng": -85.659711,
+                "description": "Address<br>4455 Sam Mitchell Drive Chipley, Florida 32428-3597<br>Warden: Scott Duvall<br>Phone:\u00a0(850) 773-6100<br>Email:\u00a0NWFRC.WardenOffice@fdc.myflorida.com<br>Population: 1,303 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Mandatory Literacy Program<br>Wellness Education<br><br>Vocational Programs<br>Applied Computer Technologies<br>Electrician Certification Program<br><br>https://fdc.myflorida.com/institutions/institutions-list/110",
+                "category": "Prisons"
+        },
+        {
+                "name": "Okaloosa Correctional",
+                "lat": 30.694654,
+                "lng": -86.524094,
+                "description": "Address<br>3189 Colonel Greg Malloy Road Crestview, Florida 32539-6708<br>Warden: Charles Ricks<br>Phone:\u00a0(850) 682-0931<br>Email:\u00a0OkaloosaCI.WardenOffice@fdc.myflorida.com<br>Population: 894 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Mandatory Literacy<br><br>Vocational Programs<br>Construction (contracted with NWFSC)<br>Heavy Equipment Operator (contracted with NWFSC)<br>Landscape Turf Management<br>Masonry (contracted with NWFSC)<br><br>https://fdc.myflorida.com/institutions/institutions-list/115",
+                "category": "Prisons"
+        },
+        {
+                "name": "Okeechobee Correctional Institution",
+                "lat": 27.399355,
+                "lng": -80.7841,
+                "description": "Address<br>3420 N.E. 168th Street Okeechobee, Florida 34972-4824<br>Warden: Robert Bryner<br>Phone: (863) 462-5400<br>Email:\u00a0OkeechobeeCI.WardenOffice@fdc.myflorida.com\u00a0<br>Population: 1,632 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Education Development (GED)<br>Introduction to Civics Education Program<br>Mandatory Literacy<br>PRE-GED Class<br><br>https://www.fdc.myflorida.com/institutions/institutions-list/404",
+                "category": "Prisons"
+        },
+        {
+                "name": "Polk Correctional Institution",
+                "lat": 28.191571,
+                "lng": -81.785756,
+                "description": "Address<br>10800 Evans Road Polk City, Florida 33868-6925<br>Warden: Leslee Pippin<br>Phone:\u00a0(863) 984-2273<br>Email:\u00a0PolkCI.WardenOffice@fdc.myflorida.com<br>Population: 1,208 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Mandatory Literacy Program<br><br>Career and Technical Education Programs<br>Applied Information Technology<br>Heavy Equipment Operator<br>HVAC Systems<br>Packaging Machinery Manufacturing Institute<br>Warehouse and Manufacturing Academy<br><br>https://fdc.myflorida.com/institutions/institutions-list/580",
+                "category": "Prisons"
+        },
+        {
+                "name": "Putnam Correctional Institution",
+                "lat": 29.645153,
+                "lng": -81.588127,
+                "description": "Address<br>128 Yelvington Road East Palatka, Florida 32131-2100<br>Warden: Tifani Knox<br>Phone:\u00a0(386) 326-6800<br>Email:\u00a0PutnamCI.WardenOffice@fdc.myflorida.com<br>Population: 457 (Adult Male)<br><br>Academic Programs<br>General Educational Development (GED)<br>Florida Hires - Warehouse and Forklift Logistics<br>IFAS General Farming Program<br>Wellness Education<br><br>https://fdc.myflorida.com/institutions/institutions-list/214",
+                "category": "Prisons"
+        },
+        {
+                "name": "Quincy Correctional Institutional",
+                "lat": 30.552675,
+                "lng": -84.591042,
+                "description": "Address<br>2225 Pat Thomas Parkway Quincy, Florida 32351<br>Warden: Charles Driggers<br>Phone:\u00a0(850) 627-5400<br>Email:\u00a0LibertyCI.WardenOffice@fdc.myflorida.com<br>Population: 408 (Adult Male)<br><br>Academic Programs<br>General Educational Development (GED)<br>Adult Basic Education<br>Volunteer Literacy Program<br>Wellness Program<br>Vocational Programs<br>Culinary Arts<br><br>https://fdc.myflorida.com/institutions/institutions-list/139",
+                "category": "Prisons"
+        },
+        {
+                "name": "Reception and Medical Center (RMC), West Unit",
+                "lat": 29.993991,
+                "lng": -82.367882,
+                "description": "Address<br>7765 S CR 231 Lake Butler, Florida 32054-0628<br>Warden:<br>Phone:\u00a0(386) 496-6000<br>Email:\u00a0RMC.WardenOffice@fdc.myflorida.com<br>Population: 1,503 (Male - Any Age)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Special Education Screening (Child Find)<br><br>https://fdc.myflorida.com/institutions/institutions-list/209",
+                "category": "Prisons"
+        },
+        {
+                "name": "Sago Palm Re-Entry Center",
+                "lat": 26.840187,
+                "lng": -80.63572,
+                "description": "Address<br>500 Bay Bottom Road Pahokee, Florida 33476<br>Warden: Robert Bryner<br>Phone:\u00a0(561) 924-4320<br>Email:\u00a0OkeechobeeCI.WardenOffice@fdc.myflorida.com<br>Population: 384 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Education Development<br>Mandatory Literacy<br>Peer Tutor Training<br>Pre-GED Class<br><br>Vocational Programs<br>HVAC<br>Heavy Equipment<br>Plumbing<br><br>https://fdc.myflorida.com/institutions/institutions-list/464",
+                "category": "Prisons"
+        },
+        {
+                "name": "Santa Rosa Correctional Institution",
+                "lat": 30.645291,
+                "lng": -86.968449,
+                "description": "Address<br>5850 East Milton Road Milton, Florida 32583-7914<br>Warden: Ronnie Quinn<br>Phone:\u00a0(850) 983-5800<br>Email:\u00a0SantaRosaCI.WardenOffice@fdc.myflorida.com<br>Population: 1,614 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education (Close Management & Open Population)<br>COMPASS 180 Transition Course (Close Management & Open Population)<br>General Educational Development (GED) (Close Management & Open Population)<br>Special Education Services (Close Management)<br>Volunteer Literacy Program<br>Reading and Writing Groups (Open Population)<br><br>https://fdc.myflorida.com/institutions/institutions-list/119",
+                "category": "Prisons"
+        },
+        {
+                "name": "South Bay Correctional Facility",
+                "lat": 26.657546,
+                "lng": -80.717979,
+                "description": "Address<br>600 U.S. Highway 27 South South Bay, Florida 33493-2233<br>Warden: Shay Hatcher<br>Phone:\u00a0(561) 992-9505<br>Email:\u00a0southbaycf@geogroup.com<br>Population: 1,948 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Huntington Jr. College<br>Mandatory Literacy<br>Pre-GED<br><br>Vocational Programs<br>Carpentry<br>Culinary Arts<br>Environmental Services<br>Hospitality and Tourism<br>Logistics<br>Nursery Management<br>Virtual Welding Technology<br><br>https://fdc.myflorida.com/institutions/institutions-list/405",
+                "category": "Prisons"
+        },
+        {
+                "name": "South Florida Reception Center",
+                "lat": 25.807384,
+                "lng": -80.425543,
+                "description": "Address<br>14000 NW 41st Street Doral, Florida 33178-3003<br>Warden: Jimmy Love<br>Phone:\u00a0(305) 592-9567<br>Email:\u00a0SFRC.WardenOffice@fdc.myflorida.com<br>Population: 1,315 (Male All Ages)<br><br>Academic Programs<br>Adult Basic Education<br>General Education Development (GED)<br>Special Education Screening (Child Find)<br><br>https://www.fdc.myflorida.com/institutions/list-of-major-institutions/south-florida-reception-center",
+                "category": "Prisons"
+        },
+        {
+                "name": "Sumter Correctional Institution",
+                "lat": 28.617521,
+                "lng": -82.204572,
+                "description": "Address<br>9544 County Road 476B Bushnell, Florida 33513-0667<br>Warden: Robert Mercado<br>Phone: (352) 569-6100 <br>Email:\u00a0SumterCI.WardenOffice@fdc.myflorida.com<br>Population: 1,551 (Male All Ages)<br><br>Academic Programs<br>Adult Basic Education<br>Atlo Learning Management Systems<br>Basic Literacy<br>Correspondence Courses<br>GED<br>Transition Services<br>Wellness Education<br><br>Vocational Programs<br>Administrative Office Assistant<br>Braille<br>Building Maintenance Management<br>IN2WORK<br><br>https://fdc.myflorida.com/institutions/institutions-list/307",
+                "category": "Prisons"
+        },
+        {
+                "name": "Suwannee Correctional Institution",
+                "lat": 30.241259,
+                "lng": -82.867785,
+                "description": "Address<br>5964 U.S. Highway 90 Live Oak, Florida 32060<br>Warden: Jarod Cox<br>Phone:\u00a0(386) 963-6530<br>Email:\u00a0SuwanneeCI.WardenOffice@fdc.myflorida.com<br>Population: 1,418 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education (Close Management)<br>General Educational Development (Close Management)<br>Special Education Services (Close Management)<br>Voluntary Literacy Program<br>Title I Services<br><br>Vocational Programs<br>C-Tech<br>Greenhouse Management<br>Landscape and Turf Management<br><br>https://fdc.myflorida.com/institutions/institutions-list/230",
+                "category": "Prisons"
+        },
+        {
+                "name": "Taylor Correctional Institution",
+                "lat": 30.040135,
+                "lng": -83.715063,
+                "description": "Address<br>8501 Hampton Springs Road Perry, Florida 32348-8747<br>Warden: Larry Keen<br>Phone:\u00a0(850) 838-4000<br>Email:\u00a0TaylorCI.WardenOffice@fdc.myflorida.com<br>Population: 1,301 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Basic Literacy Program<br>English for Speakers of Other Languages (ESOL)<br>General Educational Development (GED)<br><br>Vocational Programs<br>Carpentry<br>Florida Hires - Core Construction<br>Plumbing Technology<br><br>https://fdc.myflorida.com/institutions/institutions-list/218",
+                "category": "Prisons"
+        },
+        {
+                "name": "Tomoka Correctional Institution",
+                "lat": 29.151345,
+                "lng": -81.157002,
+                "description": "Address<br>3950 Tiger Bay Road Daytona Beach, Florida 32124-1098<br>Warden: Chris Lane<br>Phone:\u00a0(386) 323-1070<br>Email:\u00a0TomokaCI.WardenOffice@fdc.myflorida.com<br>Population: 1,192<br><br>Academic Programs<br>Adult Basic Education<br>General Educational Development (GED)<br>Inmate Teaching Program<br>Stetson University, Community Education Project<br><br>Vocational Programs<br>Landscape and Turf Management<br>Masonry<br><br>https://fdc.myflorida.com/institutions/institutions-list/282",
+                "category": "Prisons"
+        },
+        {
+                "name": "Union Correctional Institution",
+                "lat": 30.069636,
+                "lng": -82.192696,
+                "description": "Address<br>25636 NE SR-16 Raiford, Florida 32083<br>Warden: Barry Reddish<br>Phone:\u00a0(386) 431-2000<br>Email:\u00a0UnionCI.WardenOffice@fdc.myflorida.com\u00a0<br>Population: 1,486 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education (Open Population & Close Management)<br>General Educational Development (Open Population & Close Management)<br>Special Education Services (Close Management)<br><br>https://fdc.myflorida.com/institutions/institutions-list/213",
+                "category": "Prisons"
+        },
+        {
+                "name": "Wakulla Correctional Institution",
+                "lat": 30.261194,
+                "lng": -84.174442,
+                "description": "Address<br>110 Melaleuca Drive Crawfordville, Florida 32327-4963<br>Warden: Gary Hewett<br>Phone:\u00a0(850) 410-1895<br>Email:\u00a0WakullaCI@fdc.myflorida.com<br>Population: 1,345 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>Adult Literacy<br>College Correspondence Courses<br>English as a Second Language (ESL)<br>General Education Development (GED)<br>TSC Literacy for Life<br>Wellness Education<br><br>https://fdc.myflorida.com/institutions/institutions-list/118",
+                "category": "Prisons"
+        },
+        {
+                "name": "Walton Correctional Institution",
+                "lat": 30.77811,
+                "lng": -86.102791,
+                "description": "Address<br>691 Institution Road De Funiak Springs, Florida 32433-1831<br>Warden: Tony Knight<br>Phone:\u00a0(850) 951-1300<br>Email:\u00a0WaltonCI.WardenOffice@fdc.myflorida.com<br>Population: 1,201 (Adult Male)<br><br>Academic Programs<br>Academic Technology Learning Online (ATLO)<br>Adult Basic Education<br>General Educational Development (GED)<br>Vocational Programs<br>Heating, Air Conditioning and Ventilation<br>Residential Carpentry/Cabinetmaking<br>Work Force Development<br><br>https://fdc.myflorida.com/institutions/institutions-list/108",
+                "category": "Prisons"
+        },
+        {
+                "name": "Zephyrhills Correctional Institution",
+                "lat": 28.19787,
+                "lng": -82.197057,
+                "description": "Address<br>2739 Gall Boulevard Zephyrhills, Florida 33541-9701<br>Warden:<br>Phone:\u00a0(813) 782-5521<br>Email:\u00a0ZephyrhillsCI.WardenOffice@fdc.myflorida.com<br>Population: 748 (Adult Male)<br><br>Academic Programs<br>Adult Basic Education<br>ATLO (Technology Student)<br>General Educational Development (GED)<br>Literacy<br><br>https://fdc.myflorida.com/institutions/institutions-list/573",
+                "category": "Prisons"
+        },
+        {
+                "name": "Gulf Correctional Institution Annex",
+                "lat": 30.174292,
+                "lng": -85.263892,
+                "description": "Address<br>699 Ike Steele Road Wewahitchka, Florida 32465-0010<br>Warden:\u00a0Michael Pabis<br>Phone:\u00a0(850) 639-1000<br>Email:\u00a0gulfci.wardenoffice@fdc.myflorida.com<br>Population: 720 (Adult Male)<br><br>No education or vocational programs<br><br>https://fdc.myflorida.com/institutions/institutions-list/150",
+                "category": "Prisons"
+        },
+        {
+                "name": "Columbia College-NAS Jacksonville",
+                "lat": 30.225996,
+                "lng": -81.676447,
+                "description": "https://www.ccis.edu/columbia-college-global/locations",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Embry-Riddle Aeronautical University - Daytona Beach",
+                "lat": 29.19171,
+                "lng": -81.050109,
+                "description": "https://daytonabeach.erau.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Flagler College",
+                "lat": 29.893207,
+                "lng": -81.315587,
+                "description": "https://www.flagler.edu/academics/signature-programs",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Florida Institute of Technology",
+                "lat": 28.063963,
+                "lng": -80.621455,
+                "description": "https://www.fit.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Florida National University",
+                "lat": 25.86248,
+                "lng": -80.321533,
+                "description": "https://learn.fnu.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Herzing University - Orlando",
+                "lat": 28.615713,
+                "lng": -81.312692,
+                "description": "https://www.herzing.edu/orlando-t2s?utm_source=google&utm_medium=organic&utm_campaign=gmb",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Herzing University - Tampa",
+                "lat": 27.976227,
+                "lng": -82.336074,
+                "description": "https://www.herzing.edu/tampa?utm_source=google&utm_medium=organic&utm_campaign=gmb",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Lynn University",
+                "lat": 26.384195,
+                "lng": -80.125,
+                "description": "https://www.lynn.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Millennia Atlantic University (MAU)",
+                "lat": 25.808109,
+                "lng": -80.352689,
+                "description": "https://www.maufl.edu/en/home",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Miami Regional University",
+                "lat": 25.810681,
+                "lng": -80.266964,
+                "description": "https://mru.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Atlantis University",
+                "lat": 25.786371,
+                "lng": -80.211282,
+                "description": "https://atlantisuniversity.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "National Louis University - Florida Campus",
+                "lat": 27.994379,
+                "lng": -82.553333,
+                "description": "https://nl.edu/florida/",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Nova Southeastern University - Tampa Bay Regional Campus",
+                "lat": 27.96283,
+                "lng": -82.698059,
+                "description": "https://www.nova.edu/campuses/tampa/",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Nova Southeastern University",
+                "lat": 26.078601,
+                "lng": -80.245708,
+                "description": "https://www.nova.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Rollins College",
+                "lat": 28.592715,
+                "lng": -81.348501,
+                "description": "https://www.rollins.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Schiller International University - Tampa Campus",
+                "lat": 27.947651,
+                "lng": -82.45924,
+                "description": "https://www.schiller.edu/campuses/tampa/",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Southeastern College",
+                "lat": 25.922882,
+                "lng": -80.296312,
+                "description": "https://www.sec.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Southeastern College - Boynton Beach",
+                "lat": 26.542846,
+                "lng": -80.09216,
+                "description": "https://www.sec.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Stetson University",
+                "lat": 29.035951,
+                "lng": -81.302912,
+                "description": "https://www.stetson.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "University of Miami",
+                "lat": 25.717395,
+                "lng": -80.278126,
+                "description": "https://welcome.miami.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "The University of Tampa",
+                "lat": 27.946876,
+                "lng": -82.467227,
+                "description": "https://www.ut.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Webber International University",
+                "lat": 27.838974,
+                "lng": -81.53086,
+                "description": "https://www.webber.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Ave Maria University",
+                "lat": 26.336541,
+                "lng": -81.439011,
+                "description": "https://www.avemaria.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Bethune-Cookman University",
+                "lat": 29.210982,
+                "lng": -81.031441,
+                "description": "https://www.cookman.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Eckerd College",
+                "lat": 27.714732,
+                "lng": -82.686474,
+                "description": "https://www.eckerd.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Edward Waters University",
+                "lat": 30.343684,
+                "lng": -81.683699,
+                "description": "https://www.ew.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Florida College",
+                "lat": 28.034576,
+                "lng": -82.383436,
+                "description": "https://floridacollege.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Florida Memorial University",
+                "lat": 25.917985,
+                "lng": -80.268509,
+                "description": "https://www.fmu.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Florida Southern College",
+                "lat": 28.031454,
+                "lng": -81.94504,
+                "description": "https://www.flsouthern.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Palm Beach Atlantic University (PBA)",
+                "lat": 26.70514,
+                "lng": -80.049851,
+                "description": "https://www.pba.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "St. Leo University",
+                "lat": 28.335652,
+                "lng": -82.257238,
+                "description": "https://www.saintleo.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "St. Thomas University",
+                "lat": 25.922379,
+                "lng": -80.256427,
+                "description": "https://www.stu.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Southeastern University",
+                "lat": 28.030203,
+                "lng": -81.917968,
+                "description": "https://seu.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Trinity College of Florida",
+                "lat": 28.194793,
+                "lng": -82.678325,
+                "description": "https://www.trinitycollege.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Warner University",
+                "lat": 27.826622,
+                "lng": -81.596657,
+                "description": "https://warner.edu",
+                "category": "Private Colleges"
+        },
+        {
+                "name": "Broward College - A. Hugh Adams Central Campus",
+                "lat": 26.079956,
+                "lng": -80.235704,
+                "description": "https://www.broward.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Chipola College",
+                "lat": 30.787413,
+                "lng": -85.232581,
+                "description": "https://www.chipola.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "College of Central Florida, Jack Wilkinson Levy Campus",
+                "lat": 29.552902,
+                "lng": -82.903211,
+                "description": "https://www.cf.edu/about-cf/locations/levy-campus/",
+                "category": "State Colleges"
+        },
+        {
+                "name": "The College of the Florida Keys",
+                "lat": 24.583428,
+                "lng": -81.744218,
+                "description": "https://www.cfk.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Daytona State College",
+                "lat": 29.201684,
+                "lng": -81.049284,
+                "description": "https://www.daytonastate.edu/on-campus/housing/index.html",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Eastern Florida State College - Melbourne Campus",
+                "lat": 28.169954,
+                "lng": -80.670873,
+                "description": "https://www.easternflorida.edu/campuses/melbourne/",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Florida Gateway College",
+                "lat": 30.176444,
+                "lng": -82.566681,
+                "description": "https://www.fgc.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Florida State College at Jacksonville \u2013 Downtown Campus",
+                "lat": 30.335289,
+                "lng": -81.660194,
+                "description": "https://www.fscj.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Florida SouthWestern State College",
+                "lat": 26.551611,
+                "lng": -81.889289,
+                "description": "https://www.fsw.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Gulf Coast State College",
+                "lat": 30.185285,
+                "lng": -85.728782,
+                "description": "https://www.gulfcoast.edu/index.html",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Hillsborough Community College - Dale Mabry Campus",
+                "lat": 27.976133,
+                "lng": -82.509605,
+                "description": "https://www.hccfl.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Indian River State College Massey Campus",
+                "lat": 27.423279,
+                "lng": -80.357884,
+                "description": "https://irsc.edu/location/masseycampus/",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Lake-Sumter State College",
+                "lat": 28.827194,
+                "lng": -81.796586,
+                "description": "https://www.lssc.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Miami Dade College Kendall Campus",
+                "lat": 25.675409,
+                "lng": -80.37431,
+                "description": "https://www.mdc.edu/kendall/",
+                "category": "State Colleges"
+        },
+        {
+                "name": "North Florida College",
+                "lat": 30.473252,
+                "lng": -83.423114,
+                "description": "https://www.nfc.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Northwest Florida State College",
+                "lat": 30.539233,
+                "lng": -86.476851,
+                "description": "https://www.nwfsc.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Palm Beach State College",
+                "lat": 26.611984,
+                "lng": -80.086902,
+                "description": "https://pbsc.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Pasco-Hernando State College Porter Campus at Wiregrass Ranch",
+                "lat": 28.192728,
+                "lng": -82.32856,
+                "description": "https://phsc.eduhttps://phsc.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Pensacola State College",
+                "lat": 30.480932,
+                "lng": -87.201305,
+                "description": "https://www.pensacolastate.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Polk State College - Lakeland Campus",
+                "lat": 27.990528,
+                "lng": -81.890628,
+                "description": "https://www.polk.edu/locations/lakeland/lakeland-campus/",
+                "category": "State Colleges"
+        },
+        {
+                "name": "St. Johns River State College",
+                "lat": 30.117478,
+                "lng": -81.775042,
+                "description": "https://sjrstate.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "St. Petersburg College (SPC) - St. Petersburg/Gibbs Campus",
+                "lat": 27.778411,
+                "lng": -82.731913,
+                "description": "https://www.spcollege.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Santa Fe College",
+                "lat": 29.680199,
+                "lng": -82.433972,
+                "description": "https://www.sfcollege.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Seminole State College - Sanford/Lake Mary Campus",
+                "lat": 28.747081,
+                "lng": -81.304152,
+                "description": "https://www.seminolestate.edu/slm",
+                "category": "State Colleges"
+        },
+        {
+                "name": "South Florida State College",
+                "lat": 27.604481,
+                "lng": -81.823021,
+                "description": "https://www.southflorida.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "State College of Florida, Manatee-Sarasota (Venice)",
+                "lat": 27.041013,
+                "lng": -82.316615,
+                "description": "https://programs.scf.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Tallahassee State College",
+                "lat": 30.443862,
+                "lng": -84.33897,
+                "description": "https://www.tsc.fl.edu",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Valencia College East Campus",
+                "lat": 28.553695,
+                "lng": -81.2511,
+                "description": "https://valenciacollege.edu/locations/east/",
+                "category": "State Colleges"
+        },
+        {
+                "name": "Florida A&M University",
+                "lat": 30.422721,
+                "lng": -84.287709,
+                "description": "https://www.famu.edu<br><br>No programs at this time.",
+                "category": "State Universities"
+        },
+        {
+                "name": "Florida Atlantic University",
+                "lat": 26.373747,
+                "lng": -80.101902,
+                "description": "https://www.fau.edu<br><br>Exchange for Change partnership<br>Contact: Kathie Klerrich<br>Email:\u00a0kathie@exchange-for-change.org<br>Website:\u00a0https://www.exchange-for-change.org/what-we-do<br>Partner Institutions:<br>Everglades, Homestead, Avon Park, Everglades Re-Entry, Turner Gilford Knight Re-Entry Center, South Florida Youth Academy<br>Social Media: https://www.facebook.com/Exchange.for.Change/posts/pfbid0hXyuSssURE5X9YbENAVBNL3kph34n5YBEbr5LQvHULV3ZixCBzCNtp9uwFqM3cjFl",
+                "category": "State Universities"
+        },
+        {
+                "name": "Florida Gulf Coast University",
+                "lat": 26.462697,
+                "lng": -81.780075,
+                "description": "https://www.fgcu.edu<br><br>No programs at this time.",
+                "category": "State Universities"
+        },
+        {
+                "name": "Florida International University",
+                "lat": 25.756246,
+                "lng": -80.37554,
+                "description": "https://www.fiu.edu<br><br><br>Exchange for Change partnership<br>Contact: Kathie Klerrich<br>Email:\u00a0kathie@exchange-for-change.org<br>Website:\u00a0https://www.exchange-for-change.org/what-we-do<br><br>Partner Institutions:<br>Everglades, Homestead, Avon Park, Everglades Re-Entry, Turner Gilford Knight Re-Entry Center, South Florida Youth Academy<br><br>Social Media:\u00a0https://www.facebook.com/Exchange.for.Change/posts/pfbid0hXyuSssURE5X9YbENAVBNL3kph34n5YBEbr5LQvHULV3ZixCBzCNtp9uwFqM3cjFl",
+                "category": "State Universities"
+        },
+        {
+                "name": "Florida Polytechnic University",
+                "lat": 28.148002,
+                "lng": -81.848354,
+                "description": "https://floridapoly.edu<br><br>No programs at this time.",
+                "category": "State Universities"
+        },
+        {
+                "name": "Florida State University",
+                "lat": 30.442087,
+                "lng": -84.297958,
+                "description": "https://www.fsu.edu<br><br>Partner: Alliance for Juvenile Justice Education<br>Contact: Dave Gussak<br>Email: dgussak@fsu.edu\u00a0<br><br>Website: https://criminology.fsu.edu/sites/g/files/upcbnu3076/files/2021-03/The-Alliance-for-Juvenile-Justice-Education-expanded.pdf<br><br>Current Status unknown.",
+                "category": "State Universities"
+        },
+        {
+                "name": "New College of Florida",
+                "lat": 27.384962,
+                "lng": -82.56396,
+                "description": "https://www.ncf.edu<br><br>No program at this time.",
+                "category": "State Universities"
+        },
+        {
+                "name": "University of Central Florida",
+                "lat": 28.602427,
+                "lng": -81.20006,
+                "description": "https://www.ucf.edu<br><br>Florida Prison Education Program<br>Contact: Aiya Messina<br>Email: aiya.messina@ucf.edu<br><br>Partner institutions: Avon Park, Hardee, Hernando, Lake, Polk, and Zephyrhills<br><br>https://cah.ucf.edu/fpep/",
+                "category": "State Universities"
+        },
+        {
+                "name": "University of Florida",
+                "lat": 29.646543,
+                "lng": -82.353327,
+                "description": "https://www.ufl.edu<br><br>No problems at this time.",
+                "category": "State Universities"
+        },
+        {
+                "name": "University of North Florida",
+                "lat": 30.26612,
+                "lng": -81.507231,
+                "description": "https://www.unf.edu<br><br>No programs at this time.",
+                "category": "State Universities"
+        },
+        {
+                "name": "University of South Florida",
+                "lat": 28.062233,
+                "lng": -82.413506,
+                "description": "https://www.usf.edu<br><br>Entrepreneurial Business in Prison Program<br>Contact: AnnMarie Gunn, Susan Bennett<br>Email: gunn@usf.edu or sbennet3@usf.edu",
+                "category": "State Universities"
+        },
+        {
+                "name": "University of West Florida",
+                "lat": 30.546759,
+                "lng": -87.217437,
+                "description": "https://uwf.edu<br><br>Program: Inside-Out Exchange<br>Contact: Nicole Nieburh\u00a0<br>Email: Nniebuhr@uwf.edu<br>Phone: (850) 474-3409<br><br>Institution: Santa Rosa CI<br><br>Website: https://www.insideoutcenter.org",
+                "category": "State Universities"
+        }
+];
+
+        // Initialize map
+        const map = L.map('map', {
+            scrollWheelZoom: false
+        }).setView([28.5, -82.5], 7);
+
+        // Add tile layer
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '© OpenStreetMap contributors, © CARTO',
+            maxZoom: 19,
+            subdomains: 'abcd'
+        }).addTo(map);
+
+        // Enable scroll zoom on click
+        map.on('click', function() {
+            map.scrollWheelZoom.enable();
+        });
+
+        let markers = [];
+
+        // Create custom marker icon
+        function createMarkerIcon(color) {
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="
+                    background-color: ${color};
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    border: 3px solid white;
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                "></div>`,
+                iconSize: [18, 18],
+                iconAnchor: [9, 9]
+            });
+        }
+
+        // Strip HTML but keep links
+        function formatDescription(html) {
+            if (!html) return '';
+            
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            
+            // Convert <br> to line breaks
+            div.querySelectorAll('br').forEach(br => {
+                br.replaceWith('\n');
+            });
+            
+            return div.innerHTML;
+        }
+
+        // Add markers to map
+        function showMarkers(filter = 'all') {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            // Filter locations
+            const filtered = filter === 'all' 
+                ? locations 
+                : locations.filter(loc => loc.category === filter);
+
+            // Add markers
+            filtered.forEach(location => {
+                const color = categoryColors[location.category] || '#999';
+                const icon = createMarkerIcon(color);
+
+                let popupContent = `<div class="popup-title">${location.name}</div>`;
+                popupContent += `<div class="popup-category">${location.category.trim()}</div>`;
+                
+                if (location.description) {
+                    const formattedDesc = formatDescription(location.description);
+                    popupContent += `<div class="popup-description">${formattedDesc}</div>`;
+                }
+
+                const marker = L.marker([location.lat, location.lng], { icon: icon })
+                    .bindPopup(popupContent)
+                    .addTo(map);
+
+                markers.push(marker);
+            });
+        }
+
+        // Initial load - show all
+        showMarkers('all');
+
+        // Filter button functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active state
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Show filtered markers
+                const filter = btn.dataset.filter;
+                showMarkers(filter);
+            });
+        });
+    </script>
+</body>
+</html>
